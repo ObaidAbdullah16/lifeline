@@ -101,14 +101,20 @@ Unknown keys are reported as warnings, so a typo cannot silently turn a check of
 - **Signed releases.** GoReleaser builds for Linux/macOS/Windows, generates SBOMs, and signs the checksum
   file keylessly with cosign (Sigstore bundle `checksums.txt.sigstore.json`).
 
-Verify a release:
+Verify a release (set `VERSION` to the tag you downloaded):
 
 ```bash
+VERSION=v0.3.2
 cosign verify-blob checksums.txt --bundle checksums.txt.sigstore.json \
-  --certificate-identity-regexp 'https://github.com/ObaidAbdullah16/lifeline/' \
+  --certificate-identity "https://github.com/ObaidAbdullah16/lifeline/.github/workflows/release.yml@refs/tags/${VERSION}" \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 sha256sum -c checksums.txt --ignore-missing
 ```
+
+The identity is pinned to the release workflow and the exact tag, so a checksum file signed by any other
+workflow, branch or tag in this repository fails verification. (Releases before this change documented a
+regexp that matched every workflow in the repository; the signatures themselves were always made by
+`release.yml`.)
 
 ## Documentation
 
